@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +44,7 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -163,9 +165,12 @@ fun TranslateScreen(
         // before measuring the cards, even on short or split-screen windows.
         val editing = WindowInsets.isImeVisible
         val compact = maxHeight < 680.dp
+        val wide = maxWidth >= 720.dp && maxHeight >= 310.dp
         val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
         Column(
             modifier = Modifier
+                .align(Alignment.TopCenter)
+                .widthIn(max = 1240.dp)
                 .fillMaxSize()
                 .padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 16.dp),
         ) {
@@ -221,54 +226,56 @@ fun TranslateScreen(
                 // Keep three lines when typing and at least one line per card
                 // otherwise. Only scroll the stack when it cannot fit.
                 val minCard = 96.dp + (if (editing) 104.dp else 56.dp) * fontScale
-                val minStack = if (editing) minCard else minCard * 2 + 14.dp
+                val minStack = if (wide || editing) minCard else minCard * 2 + 14.dp
+                // Keep the same editor node and input connection while resizing.
+                val card = when {
+                    wide -> Modifier.width((maxWidth - 32.dp) / 2).fillMaxSize()
+                    editing -> Modifier.fillMaxSize()
+                    else -> Modifier.fillMaxWidth().height((maxOf(maxHeight, minStack) - 14.dp) / 2)
+                }
                 Box(
                     Modifier.fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                         .height(maxOf(maxHeight, minStack)),
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
-                    ) {
-                        // Source card
-                        SourceCard(
-                            modifier = Modifier.fillMaxWidth().weight(1f),
-                            lang = ui.source,
-                            text = ui.input,
-                            onTextChange = vm::setInput,
-                            isRecording = ui.isRecording,
-                            isTranscribing = ui.isTranscribing,
-                            onMic = { onMicClick() },
-                            onCamera = { onCameraClick() },
-                            onGallery = { onGalleryClick() },
-                            onPaste = {
-                                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                val t = cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty()
-                                if (t.isNotEmpty()) vm.setInput(t)
-                            },
-                            onClear = vm::clear,
-                        )
+                    // Source card
+                    SourceCard(
+                        modifier = card.align(Alignment.TopStart),
+                        lang = ui.source,
+                        text = ui.input,
+                        onTextChange = vm::setInput,
+                        isRecording = ui.isRecording,
+                        isTranscribing = ui.isTranscribing,
+                        onMic = { onMicClick() },
+                        onCamera = { onCameraClick() },
+                        onGallery = { onGalleryClick() },
+                        onPaste = {
+                            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            val t = cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty()
+                            if (t.isNotEmpty()) vm.setInput(t)
+                        },
+                        onClear = vm::clear,
+                    )
 
-                        // Target card
-                        if (!editing) TargetCard(
-                            modifier = Modifier.fillMaxWidth().weight(1f),
-                            lang = ui.target,
-                            text = ui.output,
-                            isTranslating = ui.isTranslating,
-                            loadingModel = ui.loadingModel,
-                            onCopy = {
-                                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                cm.setPrimaryClip(ClipData.newPlainText("translation", ui.output))
-                            },
-                            onShare = { ShareCard.share(ctx, ui.input.trim(), ui.output.trim()) },
-                        )
-                    }
+                    // Target card
+                    if (wide || !editing) TargetCard(
+                        modifier = card.align(Alignment.BottomEnd),
+                        lang = ui.target,
+                        text = ui.output,
+                        isTranslating = ui.isTranslating,
+                        loadingModel = ui.loadingModel,
+                        onCopy = {
+                            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            cm.setPrimaryClip(ClipData.newPlainText("translation", ui.output))
+                        },
+                        onShare = { ShareCard.share(ctx, ui.input.trim(), ui.output.trim()) },
+                    )
 
                     // Floating circular Swap button at the seam between cards.
-                    if (!editing) Box(
+                    if (wide || !editing) Box(
                         modifier = Modifier
-                            .align(Alignment.Center)
+                            .align(if (wide) Alignment.TopCenter else Alignment.Center)
+                            .padding(end = if (wide) 112.dp else 0.dp, top = if (wide) 4.dp else 0.dp)
                             .size(52.dp)
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.surface)
@@ -290,7 +297,7 @@ fun TranslateScreen(
                                 ),
                         ) {
                             Icon(
-                                Icons.Rounded.SwapVert,
+                                if (wide) Icons.Rounded.SwapHoriz else Icons.Rounded.SwapVert,
                                 contentDescription = stringResource(R.string.translate_swap),
                                 tint = Color.White,
                             )
@@ -309,7 +316,8 @@ fun TranslateScreen(
                 },
                 enabled = ui.input.isNotBlank() && !ui.isTranslating,
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .align(Alignment.End)
+                    .fillMaxWidth(if (wide) 0.47f else 1f)
                     .height(52.dp),
                 shape = RoundedCornerShape(26.dp),
                 colors = ButtonDefaults.buttonColors(

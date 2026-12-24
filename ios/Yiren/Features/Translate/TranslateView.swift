@@ -12,7 +12,25 @@ struct TranslateView: View {
     @State private var shareImage: UIImage?
 
     var body: some View {
-        NavigationStack {
+        GeometryReader { window in
+            // Balance the side tab bar so the gutter follows the physical centre.
+            let inset = window.safeAreaInsets
+            let balance = inset.trailing - inset.leading
+            let wide = window.size.width - abs(balance) >= 640 && !typeSize.isAccessibilitySize
+            content(wide: wide)
+                .padding(.leading, wide ? max(0, balance) : 0)
+                .padding(.trailing, wide ? max(0, -balance) : 0)
+                .background(Color(.systemGroupedBackground))
+        }
+    }
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private func content(wide: Bool) -> some View {
+        let cards = wide
+            ? AnyLayout(HStackLayout(alignment: .top, spacing: 32))
+            : AnyLayout(VStackLayout(spacing: 16))
+        return NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if !editing { header }
@@ -21,9 +39,13 @@ struct TranslateView: View {
                         missingModelBanner
                     }
 
-                    sourceCard
-                    swapRow
-                    targetCard
+                    cards {
+                        sourceCard(wide: wide)
+                            .frame(maxWidth: .infinity)
+                        if !wide { swapButton(wide: false) }
+                        targetCard(wide: wide)
+                            .frame(maxWidth: .infinity)
+                    }
 
                     if let err = vm.errorMessage {
                         Text(err)
@@ -33,7 +55,7 @@ struct TranslateView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, editing ? 8 : 16)
-                .readingWidth()
+                .readingWidth(wide ? 1160 : ContentWidth.reading)
             }
             .clipped()
             .toolbar(.hidden, for: .navigationBar)
@@ -45,11 +67,12 @@ struct TranslateView: View {
                         }
                         .accessibilityLabel(zh ? "收起键盘" : "Dismiss keyboard")
                     }
-                    actionButton
+                    if wide { Spacer(minLength: 0) }
+                    actionButton.frame(maxWidth: wide ? 340 : .infinity)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
-                .readingWidth()
+                .readingWidth(wide ? 1160 : ContentWidth.reading)
                 .background(.regularMaterial)
             }
             .scrollDismissesKeyboard(.interactively)
@@ -110,7 +133,7 @@ struct TranslateView: View {
         .background(Color.brandPrimary.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
     }
 
-    private var sourceCard: some View {
+    private func sourceCard(wide: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 0) {
                 Text(vm.sourceIsZh ? "中文" : "English")
@@ -171,7 +194,7 @@ struct TranslateView: View {
             }
             TextEditor(text: $vm.input)
                 .focused($editing)
-                .frame(height: min(editorHeight, 220))
+                .frame(height: wide ? 220 : min(editorHeight, 220))
                 .font(.body)
                 .scrollContentBackground(.hidden)
                 .overlay(alignment: .topLeading) {
@@ -188,31 +211,28 @@ struct TranslateView: View {
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
     }
 
-    private var swapRow: some View {
-        HStack {
-            Spacer()
-            Button {
-                vm.swapDirection()
-            } label: {
-                Image(systemName: "arrow.up.arrow.down")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .toolbarHitArea()
-                    .background(Circle().fill(Color.actionFill))
-            }
-            .accessibilityLabel(zh ? "交换源语言和目标语言" : "Swap languages")
-            .accessibilityValue(vm.sourceIsZh ? (zh ? "中文译英文" : "Chinese to English") : (zh ? "英文译中文" : "English to Chinese"))
-            Spacer()
+    private func swapButton(wide: Bool) -> some View {
+        Button {
+            vm.swapDirection()
+        } label: {
+            Image(systemName: wide ? "arrow.left.arrow.right" : "arrow.up.arrow.down")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.white)
+                .toolbarHitArea()
+                .background(Circle().fill(Color.actionFill))
         }
+        .accessibilityLabel(zh ? "交换源语言和目标语言" : "Swap languages")
+        .accessibilityValue(vm.sourceIsZh ? (zh ? "中文译英文" : "Chinese to English") : (zh ? "英文译中文" : "English to Chinese"))
     }
 
-    private var targetCard: some View {
+    private func targetCard(wide: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 0) {
                 Text(vm.sourceIsZh ? "English" : "中文")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.brandTertiary)
                 Spacer()
+                if wide { swapButton(wide: true) }
                 if !vm.output.isEmpty && !vm.isTranslating {
                     // 品牌分享卡片（渐变卡图 → 系统分享面板）。
                     Button {
@@ -242,7 +262,7 @@ struct TranslateView: View {
                 }
             }
             .font(.body)
-            .frame(minHeight: 100, alignment: .topLeading)
+            .frame(minHeight: wide ? 220 : 100, alignment: .topLeading)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(14)

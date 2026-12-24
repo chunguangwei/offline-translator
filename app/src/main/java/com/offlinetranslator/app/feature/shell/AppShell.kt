@@ -1,6 +1,7 @@
 package com.offlinetranslator.app.feature.shell
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -31,20 +32,24 @@ import com.offlinetranslator.app.feature.translate.TranslateScreen
  * 进入时隐藏底栏。
  */
 @Composable
-fun AppShell() {
+fun AppShell(modifier: Modifier = Modifier, book: Boolean = false) {
     val nav = rememberNavController()
     val backStackEntry by nav.currentBackStackEntryAsState()
     // 首帧 NavHost 尚未挂载时 route 为 null —— 视作起始页 Translate，
     // 避免底栏「先隐藏后出现」闪一下。
     val currentRoute = backStackEntry?.destination?.route ?: Route.Translate.path
 
+    // Only translation has independent left/right panes on a book-style fold.
+    val spread = book && currentRoute == Route.Translate.path
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = (if (spread) Modifier else modifier).fillMaxSize(),
         bottomBar = {
             // Models 等非 Tab 路由进入时隐藏底栏。
             if (topLevelDestinations.any { it.route.path == currentRoute }) {
                 NavigationBar {
-                    topLevelDestinations.forEach { dest ->
+                    topLevelDestinations.forEachIndexed { index, dest ->
+                        // Centre the five controls on their respective panels.
+                        if (spread && index == 3) Spacer(Modifier.weight(0.5f))
                         val selected = currentRoute == dest.route.path
                         NavigationBarItem(
                             selected = selected,
@@ -71,6 +76,7 @@ fun AppShell() {
                             ),
                         )
                     }
+                    if (spread) Spacer(Modifier.weight(0.5f))
                 }
             }
         },
