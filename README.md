@@ -4,7 +4,7 @@
 > 翻译（文字/语音）· 问答（文字/语音/图片，多轮会话）· 历史 · 设置，
 > 零依赖 Google 服务（GMS-free），适配华为 / 荣耀等无 GMS 设备。
 
-**Android 1.0.21**（最低 Android 8.0 / API 26，arm64-v8a + armeabi-v7a）　|　**iOS 1.0.11**（最低 iOS 17，App Store 上架准备中）
+**Android 1.0.22**（最低 Android 8.0 / API 26，arm64-v8a + armeabi-v7a）　|　**iOS 1.0.15**（最低 iOS 17，App Store 上架准备中）
 
 ---
 
