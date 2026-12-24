@@ -55,7 +55,8 @@
     <string name="nav_qa">问答</string>
     <string name="placeholder_coming_soon">功能开发中，敬请期待</string>
     <string name="history_title">历史</string>
-    <string name="history_empty">暂无翻译记录</string>
+    <string name="history_empty">暂无翻译记录\n翻译成功后，记录会自动保存在这里</string>
+    <string name="chat_example">如何用英语礼貌地改约时间？</string>
     <string name="history_clear">清空</string>
     <string name="history_copy">复制译文</string>
     <string name="history_delete">删除</string>
@@ -222,7 +223,7 @@
     <string name="splash_tagline_1">纯离线推理 · 数据不出手机</string>
     <string name="splash_tagline_2">中英互译 · 语音 · 图片问答</string>
     <string name="splash_tagline_3">Gemma 多模态本地引擎</string>
-    <string name="splash_skip">跳过 %1$ds</string>
+    <string name="splash_skip">跳过</string>
     <string name="translate_camera">拍照翻译</string>
     <string name="translate_share">分享卡片</string>
     <string name="translate_gallery">选图翻译</string>
@@ -344,4 +345,6 @@
     <string name="backup_export_done">备份已导出</string>
     <string name="backup_restore_done">已还原：%1$d 本 / %2$d 词 / %3$d 翻译 / %4$d 会话</string>
     <string name="backup_restore_fail">无法读取备份文件</string>
+    <string name="models_e2b_summary">推荐 · 支持文字、图片和语音，无需访问令牌</string>
+    <string name="models_e4b_summary">较大模型 · 支持文字、图片和语音，无需访问令牌</string>
 </resources>

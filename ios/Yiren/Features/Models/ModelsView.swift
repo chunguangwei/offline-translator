@@ -42,7 +42,7 @@ struct ModelsView: View {
                         )
                     }
                 } footer: {
-                    Text(zh ? "模型约 2.4–3.4 GB，建议 Wi-Fi 下载。下载完成后自动启用，推理全程离线。" : "Models are 2.4–3.4 GB; Wi-Fi recommended. Auto-activated after download; inference is fully offline.")
+                    Text(zh ? "建议连接 Wi-Fi 下载。下载完成后自动启用，推理全程离线。" : "Wi-Fi recommended. Auto-activated after download; inference is fully offline.")
                 }
             }
             .id(refreshTick)

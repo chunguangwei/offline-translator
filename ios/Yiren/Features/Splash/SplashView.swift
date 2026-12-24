@@ -1,19 +1,13 @@
 import SwiftUI
 
 /// 品牌启动页 —— 与 Android SplashScreen 完全对齐：
-/// 暖色渐变 + 眨眼 logo 角色 + 轮换标语 + 版本号；6 秒展示、右上角可跳过；
+/// 暖色渐变 + 眨眼 logo 角色 + 离线说明 + 版本号；1 秒展示、右上角可跳过；
 /// 远程配置了启动图（splash.json）则整屏显示远程图。
 struct SplashView: View {
     let onFinished: () -> Void
     @StateObject private var remote = SplashRemoteStore.shared
-    @State private var remaining = 6
-    @State private var tagIndex = 0
 
     private var zh: Bool { PromptTemplates.isZhUi }
-    private var taglines: [String] {
-        zh ? ["纯离线推理 · 数据不出手机", "中英互译 · 语音 · 图片问答", "Gemma 多模态本地引擎"]
-           : ["Fully on-device · Your data never leaves", "ZH ⇄ EN · Voice · Image Q&A", "Powered by Gemma, locally"]
-    }
     private var version: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
     }
@@ -21,7 +15,7 @@ struct SplashView: View {
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [.brandSecondary, .brandPrimary, .brandTertiary],
+                colors: [.brandSecondary, .brandCoral, .brandTertiary],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
             .ignoresSafeArea()
@@ -46,11 +40,9 @@ struct SplashView: View {
                         .font(.body)
                         .foregroundStyle(.white.opacity(0.85))
                     Spacer()
-                    Text(taglines[tagIndex])
+                    Text(zh ? "离线处理，数据不出手机" : "Processed on your device")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.92))
-                        .id(tagIndex)
-                        .transition(.opacity)
                         .padding(.bottom, 88)
                 }
             }
@@ -58,14 +50,14 @@ struct SplashView: View {
             VStack {
                 HStack {
                     Spacer()
-                    // 跳过胶囊（带剩余秒数）。
                     Button(action: onFinished) {
-                        Text(zh ? "跳过 \(remaining)s" : "Skip \(remaining)s")
+                        Text(zh ? "跳过" : "Skip")
                             .font(.footnote)
                             .foregroundStyle(.white)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
-                            .background(Capsule().fill(.black.opacity(0.22)))
+                            .background(Capsule().fill(.black.opacity(0.55)))
+                            .toolbarHitArea()
                     }
                     .padding(.top, 12)
                     .padding(.trailing, 16)
@@ -78,17 +70,8 @@ struct SplashView: View {
             }
         }
         .task {
-            // 倒计时 + 标语轮换。
-            for sec in stride(from: 6, to: 0, by: -1) {
-                remaining = sec
-                if sec % 2 == 0 {
-                    withAnimation(.easeInOut(duration: 0.32)) {
-                        tagIndex = (tagIndex + 1) % taglines.count
-                    }
-                }
-                try? await Task.sleep(for: .seconds(1))
-                if Task.isCancelled { return }
-            }
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
             onFinished()
         }
     }

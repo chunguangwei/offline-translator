@@ -21,7 +21,7 @@ enum ModelRegistry {
     /// Gemma 4 E2B IT — 默认推荐，多模态，免 token。
     static let gemma4E2B = ModelInfo(
         id: "gemma-4-e2b-litertlm",
-        displayName: "Gemma 4 · E2B IT · 多模态",
+        displayName: "Gemma 4 · E2B IT",
         sizeBytes: 2_588_147_712,
         supportsImage: true,
         supportsAudio: true,
@@ -30,13 +30,14 @@ enum ModelRegistry {
         urlMirror: URL(string: "https://hf-mirror.com/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm")!,
         urlModelScope: URL(string: "https://modelscope.cn/models/litert-community/gemma-4-E2B-it-litert-lm/resolve/master/gemma-4-E2B-it.litertlm")!,
         fileName: "gemma-4-E2B-it.litertlm",
-        summary: "免 token · 文本＋图像＋语音 · 推荐默认"
+        summary: PromptTemplates.isZhUi ? "推荐 · 支持文字、图片和语音，无需访问令牌"
+            : "Recommended · Text, image and voice · No token needed"
     )
 
     /// Gemma 4 E4B IT — 大尺寸多模态。
     static let gemma4E4B = ModelInfo(
         id: "gemma-4-e4b-litertlm",
-        displayName: "Gemma 4 · E4B IT · 多模态",
+        displayName: "Gemma 4 · E4B IT",
         sizeBytes: 3_659_530_240,
         supportsImage: true,
         supportsAudio: true,
@@ -45,7 +46,8 @@ enum ModelRegistry {
         urlMirror: URL(string: "https://hf-mirror.com/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm")!,
         urlModelScope: URL(string: "https://modelscope.cn/models/litert-community/gemma-4-E4B-it-litert-lm/resolve/master/gemma-4-E4B-it.litertlm")!,
         fileName: "gemma-4-E4B-it.litertlm",
-        summary: "免 token · 大尺寸 · 文本＋图像＋语音"
+        summary: PromptTemplates.isZhUi ? "较大模型 · 支持文字、图片和语音，无需访问令牌"
+            : "Larger model · Text, image and voice · No token needed"
     )
 
     static let all: [ModelInfo] = [gemma4E2B, gemma4E4B]

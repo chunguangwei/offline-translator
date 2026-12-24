@@ -1,5 +1,8 @@
 package com.offlinetranslator.app.core.data.model
 
+import androidx.annotation.StringRes
+import com.offlinetranslator.app.R
+
 /**
  * Available LiteRT-compatible models that the user can download / import.
  *
@@ -24,7 +27,7 @@ data class ModelInfo(
     val sha256: String? = null,
     val fileName: String,
     val requiresToken: Boolean = false,
-    val description: String = "",
+    @StringRes val descriptionRes: Int,
 )
 
 object ModelRegistry {
@@ -40,7 +43,7 @@ object ModelRegistry {
     /** Gemma 4 E2B IT — small multimodal model. **No HF token required.** */
     val GEMMA4_E2B = ModelInfo(
         id = "gemma-4-e2b-litertlm",
-        displayName = "Gemma 4 · E2B IT · 多模态",
+        displayName = "Gemma 4 · E2B IT",
         sizeBytes = 2_588_147_712L,
         ramRequirementMb = 4096,
         supportsImage = true,
@@ -51,13 +54,13 @@ object ModelRegistry {
         urlModelScope = "https://modelscope.cn/models/litert-community/gemma-4-E2B-it-litert-lm/resolve/master/gemma-4-E2B-it.litertlm",
         fileName = "gemma-4-E2B-it.litertlm",
         requiresToken = false,
-        description = "免 token · 文本＋图像＋语音 · 推荐默认",
+        descriptionRes = R.string.models_e2b_summary,
     )
 
     /** Gemma 4 E4B IT — larger multimodal model. **No token required.** */
     val GEMMA4_E4B = ModelInfo(
         id = "gemma-4-e4b-litertlm",
-        displayName = "Gemma 4 · E4B IT · 多模态",
+        displayName = "Gemma 4 · E4B IT",
         sizeBytes = 3_659_530_240L,
         ramRequirementMb = 5632,
         supportsImage = true,
@@ -68,7 +71,7 @@ object ModelRegistry {
         urlModelScope = "https://modelscope.cn/models/litert-community/gemma-4-E4B-it-litert-lm/resolve/master/gemma-4-E4B-it.litertlm",
         fileName = "gemma-4-E4B-it.litertlm",
         requiresToken = false,
-        description = "免 token · 大尺寸 · 文本＋图像＋语音",
+        descriptionRes = R.string.models_e4b_summary,
     )
 
     /** Default model when first launching the app. */

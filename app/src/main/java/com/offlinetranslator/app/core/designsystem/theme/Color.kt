@@ -5,9 +5,9 @@ import androidx.compose.ui.graphics.Color
 // Brand — 暖色主题，对齐 logo 渐变（#FFB152 琥珀 → #FF6F61 珊瑚 → #C2479B 品红）。
 // 各界面通过 MaterialTheme.colorScheme.primary/secondary/tertiary 取色，改这里即全局换肤。
 val BrandPrimary = Color(0xFFFF6F61)       // 珊瑚（主色，logo 渐变中段）
-val BrandPrimaryDark = Color(0xFFE2564A)   // 深珊瑚（容器/暗态强调）
+val BrandPrimaryDark = Color(0xFFBF4033)   // 白底文字与白字按钮对比度 5.25:1
 val BrandSecondary = Color(0xFFFFB152)     // 琥珀（logo 渐变起点）
-val BrandSecondaryDark = Color(0xFFE08A2E)
+val BrandSecondaryDark = Color(0xFF904900)
 val BrandTertiary = Color(0xFFC2479B)      // 品红（logo 渐变末端，与主色构成暖色渐变）
 
 // Light

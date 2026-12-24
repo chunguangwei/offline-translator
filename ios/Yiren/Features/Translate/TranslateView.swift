@@ -4,6 +4,8 @@ import SwiftUI
 /// 翻译页 —— 与 Android 翻译 Tab 功能一致（文字/语音/拍照/选图翻译）。
 struct TranslateView: View {
     @StateObject private var vm = TranslateViewModel()
+    @FocusState private var editing: Bool
+    @ScaledMetric(relativeTo: .body) private var editorHeight: CGFloat = 144
     @State private var showModels = false
     @State private var photoItem: PhotosPickerItem?
     @State private var showCamera = false
@@ -13,16 +15,15 @@ struct TranslateView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    header
+                    if !editing { header }
 
-                    if vm.isModelMissing {
+                    if vm.isModelMissing && !editing {
                         missingModelBanner
                     }
 
                     sourceCard
                     swapRow
                     targetCard
-                    actionButton
 
                     if let err = vm.errorMessage {
                         Text(err)
@@ -30,8 +31,26 @@ struct TranslateView: View {
                             .foregroundStyle(.red)
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 16)
+                .padding(.vertical, editing ? 8 : 16)
                 .readingWidth()
+            }
+            .clipped()
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                HStack(spacing: 12) {
+                    if editing {
+                        Button { editing = false } label: {
+                            Image(systemName: "keyboard.chevron.compact.down").toolbarHitArea()
+                        }
+                        .accessibilityLabel(zh ? "收起键盘" : "Dismiss keyboard")
+                    }
+                    actionButton
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .readingWidth()
+                .background(.regularMaterial)
             }
             .scrollDismissesKeyboard(.interactively)
             // 点输入框外的空白处收起键盘（卡片/按钮自身交互不受影响）。
@@ -93,7 +112,7 @@ struct TranslateView: View {
 
     private var sourceCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
+            HStack(spacing: 0) {
                 Text(vm.sourceIsZh ? "中文" : "English")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.brandPrimary)
@@ -110,6 +129,8 @@ struct TranslateView: View {
                         .foregroundStyle(Color.brandPrimary)
                     Button { Task { await vm.stopVoiceAndFill() } } label: {
                         Image(systemName: "stop.circle.fill")
+                            .toolbarHitArea()
+                            .accessibilityLabel(zh ? "停止录音" : "Stop recording")
                             .font(.title3)
                             .foregroundStyle(.red)
                     }
@@ -118,36 +139,46 @@ struct TranslateView: View {
                     if !vm.input.isEmpty {
                         Button { vm.clear() } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.tertiary)
+                                .toolbarHitArea()
+                                .accessibilityLabel(zh ? "清空内容" : "Clear text")
+                                .foregroundStyle(.secondary)
                         }
                         .disabled(vm.isTranslating)
                     }
                     // 拍照翻译 / 选图翻译（识别图中文字逐行对照译出）。
                     Button { showCamera = true } label: {
                         Image(systemName: "camera.fill")
+                            .toolbarHitArea()
+                            .accessibilityLabel(zh ? "拍照翻译" : "Translate with camera")
                             .foregroundStyle(Color.brandPrimary)
                     }
                     .disabled(vm.isTranslating)
                     PhotosPicker(selection: $photoItem, matching: .images) {
                         Image(systemName: "photo")
+                            .toolbarHitArea()
+                            .accessibilityLabel(zh ? "选择图片" : "Choose photo")
                             .foregroundStyle(Color.brandPrimary)
                     }
                     .disabled(vm.isTranslating)
                     Button { Task { await vm.startVoice() } } label: {
                         Image(systemName: "mic.fill")
+                            .toolbarHitArea()
+                            .accessibilityLabel(zh ? "语音输入" : "Voice input")
                             .foregroundStyle(Color.brandPrimary)
                     }
                     .disabled(vm.isTranslating)
                 }
             }
             TextEditor(text: $vm.input)
-                .frame(minHeight: 120)
+                .focused($editing)
+                .frame(height: min(editorHeight, 220))
                 .font(.body)
                 .scrollContentBackground(.hidden)
                 .overlay(alignment: .topLeading) {
                     if vm.input.isEmpty {
                         Text(vm.sourceIsZh ? (zh ? "输入要翻译的中文…" : "Enter Chinese text…") : (zh ? "输入要翻译的英文…" : "Enter English text…"))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
+                            .padding(.leading, 5)
                             .padding(.top, 8)
                             .allowsHitTesting(false)
                     }
@@ -166,16 +197,18 @@ struct TranslateView: View {
                 Image(systemName: "arrow.up.arrow.down")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(.white)
-                    .padding(10)
-                    .background(Circle().fill(Color.brandPrimary))
+                    .toolbarHitArea()
+                    .background(Circle().fill(Color.actionFill))
             }
+            .accessibilityLabel(zh ? "交换源语言和目标语言" : "Swap languages")
+            .accessibilityValue(vm.sourceIsZh ? (zh ? "中文译英文" : "Chinese to English") : (zh ? "英文译中文" : "English to Chinese"))
             Spacer()
         }
     }
 
     private var targetCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
+            HStack(spacing: 0) {
                 Text(vm.sourceIsZh ? "English" : "中文")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.brandTertiary)
@@ -189,6 +222,8 @@ struct TranslateView: View {
                         )
                     } label: {
                         Image(systemName: "square.and.arrow.up")
+                            .toolbarHitArea()
+                            .accessibilityLabel(zh ? "分享译文" : "Share translation")
                             .font(.subheadline)
                             .foregroundStyle(Color.brandPrimary)
                     }
@@ -200,7 +235,7 @@ struct TranslateView: View {
                         .foregroundStyle(.secondary)
                 } else if vm.output.isEmpty && !vm.isTranslating {
                     Text(zh ? "译文将出现在这里" : "Translation appears here")
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 } else {
                     Text(vm.output)
                         .textSelection(.enabled)
@@ -215,8 +250,13 @@ struct TranslateView: View {
     }
 
     private var actionButton: some View {
-        Button {
-            if vm.isTranslating { vm.stop() } else { vm.translate() }
+        let disabled = !vm.isTranslating && vm.input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let background = disabled ? Color(.systemFill) : Color.actionFill
+        return Button {
+            editing = false
+            if vm.isTranslating { vm.stop() }
+            else if vm.isModelMissing { showModels = true }
+            else { vm.translate() }
         } label: {
             Text(vm.isTranslating ? (zh ? "停止" : "Stop") : (zh ? "翻译" : "Translate"))
                 .font(.headline)
@@ -224,10 +264,10 @@ struct TranslateView: View {
                 .padding(.vertical, 14)
                 .background(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(vm.isTranslating ? Color.brandTertiary : Color.brandPrimary)
+                        .fill(vm.isTranslating ? Color.brandTertiary : background)
                 )
-                .foregroundStyle(.white)
+                .foregroundStyle(disabled ? Color.secondary : Color.white)
         }
-        .disabled(!vm.isTranslating && vm.input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        .disabled(disabled)
     }
 }

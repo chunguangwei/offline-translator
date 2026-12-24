@@ -16,11 +16,11 @@ import androidx.core.view.WindowCompat
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 private val LightColors = lightColorScheme(
-    primary = BrandPrimary,
+    primary = BrandPrimaryDark,
     onPrimary = SurfaceLight,
     primaryContainer = BrandPrimary.copy(alpha = 0.16f),
     onPrimaryContainer = BrandPrimaryDark,
-    secondary = BrandSecondary,
+    secondary = BrandSecondaryDark,
     onSecondary = SurfaceLight,
     secondaryContainer = BrandSecondary.copy(alpha = 0.16f),
     onSecondaryContainer = BrandSecondaryDark,
@@ -38,11 +38,11 @@ private val LightColors = lightColorScheme(
 
 private val DarkColors = darkColorScheme(
     primary = BrandPrimary,
-    onPrimary = OnSurfaceDark,
+    onPrimary = BgDark,
     primaryContainer = BrandPrimary.copy(alpha = 0.24f),
     onPrimaryContainer = BrandPrimary,
     secondary = BrandSecondary,
-    onSecondary = OnSurfaceDark,
+    onSecondary = BgDark,
     secondaryContainer = BrandSecondary.copy(alpha = 0.24f),
     onSecondaryContainer = BrandSecondary,
     tertiary = BrandTertiary,

@@ -83,14 +83,11 @@ private fun ModelRow(local: LocalModel, dl: DownloadState?, vm: ModelsViewModel)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(local.info.displayName, style = MaterialTheme.typography.titleMedium)
-                    if (local.info.description.isNotEmpty()) {
-                        Text(
-                            text = local.info.description,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (local.info.requiresToken) MaterialTheme.colorScheme.tertiary
-                            else MaterialTheme.colorScheme.primary,
-                        )
-                    }
+                    Text(
+                        text = stringResource(local.info.descriptionRes),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                     val sizeText = if (local.info.sizeBytes >= 1_000_000_000)
                         stringResource(R.string.common_size_gb, local.info.sizeBytes / 1_000_000_000.0)
                     else

@@ -4,6 +4,7 @@ import SwiftUI
 /// 问答页 —— 对应 Android ChatScreen：会话抽屉/图片问答/语音输入/流式气泡。
 struct ChatView: View {
     @StateObject private var vm = ChatViewModel()
+    @FocusState private var composing: Bool
     @State private var input = ""
     @State private var showSessions = false
     @AppStorage("chatRole") private var chatRole = "default"
@@ -75,11 +76,14 @@ struct ChatView: View {
                         Image(systemName: "theatermasks")
                             .foregroundStyle(chatRole == "default" ? Color.primary : Color.brandPrimary)
                     }
+                    .accessibilityLabel(zh ? "选择角色" : "Choose role")
                     Button { showSessions = true } label: { Image(systemName: "clock.arrow.circlepath") }
+                        .accessibilityLabel(zh ? "历史会话" : "Previous chats")
                     Button {
                         vm.startNewSession()
                         refreshTick += 1
                     } label: { Image(systemName: "plus") }
+                    .accessibilityLabel(zh ? "新建会话" : "New chat")
                 }
             }
             .sheet(isPresented: $showSessions) { sessionsSheet }
@@ -111,6 +115,18 @@ struct ChatView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 8) {
+                    if vm.messages.isEmpty && input.isEmpty && vm.attachedImage == nil && !vm.isGenerating {
+                        let example = zh ? "如何用英语礼貌地改约时间？" : "How can I politely reschedule a meeting?"
+                        Button {
+                            input = example
+                            composing = true
+                        } label: {
+                            Label(example, systemImage: "text.bubble")
+                                .multilineTextAlignment(.leading)
+                                .frame(minHeight: 44)
+                        }
+                        .buttonStyle(.bordered)
+                    }
                     ForEach(vm.messages, id: \.persistentModelID) { msg in
                         MessageBubble(msg: msg) { img in previewImage = img }
                     }
@@ -185,14 +201,17 @@ struct ChatView: View {
     // MARK: 输入条
 
     private var inputBar: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 2) {
             if !vm.isGenerating && !vm.isRecording && !vm.isTranscribing {
                 PhotosPicker(selection: $photoItem, matching: .images) {
                     Image(systemName: "photo.badge.plus")
+                        .toolbarHitArea()
+                        .accessibilityLabel(zh ? "选择图片" : "Choose photo")
                         .foregroundStyle(Color.brandPrimary)
                 }
             }
-            TextField(zh ? "问点什么，或上传图片…" : "Ask anything, or attach an image…", text: $input, axis: .vertical)
+            TextField(zh ? "输入问题…" : "Ask a question…", text: $input, axis: .vertical)
+                .focused($composing)
                 .lineLimit(1...4)
                 .textFieldStyle(.plain)
             if vm.isGenerating {
@@ -200,6 +219,8 @@ struct ChatView: View {
                     vm.stop()
                 } label: {
                     Image(systemName: "stop.circle.fill")
+                        .toolbarHitArea()
+                        .accessibilityLabel(zh ? "停止" : "Stop")
                         .font(.title2)
                         .foregroundStyle(Color.brandPrimary)
                 }
@@ -213,6 +234,8 @@ struct ChatView: View {
                     }
                 } label: {
                     Image(systemName: "stop.circle.fill")
+                        .toolbarHitArea()
+                        .accessibilityLabel(zh ? "停止" : "Stop")
                         .font(.title2)
                         .foregroundStyle(.red)
                 }
@@ -220,6 +243,8 @@ struct ChatView: View {
                 // 麦克风空闲时始终显示（含已附图时）。
                 Button { Task { await vm.startVoice() } } label: {
                     Image(systemName: "mic.fill").foregroundStyle(Color.brandPrimary)
+                        .toolbarHitArea()
+                        .accessibilityLabel(zh ? "语音输入" : "Voice input")
                 }
                 if !input.trimmingCharacters(in: .whitespaces).isEmpty || vm.attachedImage != nil {
                     Button {
@@ -228,14 +253,16 @@ struct ChatView: View {
                         vm.send(text)
                     } label: {
                         Image(systemName: "arrow.up.circle.fill")
+                            .toolbarHitArea()
+                            .accessibilityLabel(zh ? "发送" : "Send")
                             .font(.title2)
                             .foregroundStyle(Color.brandPrimary)
                     }
                 }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 5)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 24))
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
@@ -323,7 +350,7 @@ private struct MessageBubble: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .background(
-                msg.role == "user" ? Color.brandPrimary : Color(.secondarySystemGroupedBackground),
+                msg.role == "user" ? Color.actionFill : Color(.secondarySystemGroupedBackground),
                 in: RoundedRectangle(cornerRadius: 16)
             )
             .foregroundStyle(msg.role == "user" ? .white : Color.primary)

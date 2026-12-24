@@ -11,6 +11,12 @@ import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,7 +43,7 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -83,6 +88,7 @@ import com.offlinetranslator.app.R
  *   - Body text styled at 18sp with comfortable line-height
  *   - Footer action bar (paste/clear on input, copy on output)
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TranslateScreen(
     padding: PaddingValues,
@@ -150,145 +156,156 @@ fun TranslateScreen(
 
     // consumeWindowInsets + imePadding：键盘弹起时内容收缩上移（而非系统整窗平移
     // 把内容顶进状态栏），与问答页一致。
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)
-            .consumeWindowInsets(padding)
-            .imePadding(),
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(),
     ) {
+        // Preserve the editor across IME changes. Reserve space for the action
+        // before measuring the cards, even on short or split-screen windows.
+        val editing = WindowInsets.isImeVisible
+        val compact = maxHeight < 680.dp
+        val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 16.dp),
         ) {
-            // Title — 标题/副标题。模型下载入口已移到「设置」Tab + 缺失横幅，不再放右上角。
-            Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                Text(
-                    text = stringResource(R.string.translate_title),
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.sp,
-                    ),
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
-                Text(
-                    text = stringResource(R.string.translate_subtitle),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                )
-            }
-
-            // 模型缺失：顶部内联横幅（不遮挡下方内容），带「去下载」按钮。
-            if (ui.isModelMissing) {
-                Spacer(Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                        .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+            if (!editing) {
+                // Title — 标题/副标题。模型下载入口已移到「设置」Tab + 缺失横幅，不再放右上角。
+                if (!compact) Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
                     Text(
-                        text = stringResource(R.string.translate_need_model),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = onOpenModels) {
-                        Text(
-                            stringResource(R.string.translate_go_download),
-                            color = MaterialTheme.colorScheme.primary,
+                        text = stringResource(R.string.translate_title),
+                        style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 0.sp,
+                        ),
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.translate_subtitle),
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                    )
+                }
+
+                // 模型缺失：顶部内联横幅（不遮挡下方内容），带「去下载」按钮。
+                if (ui.isModelMissing) {
+                    if (!compact) Spacer(Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                            .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.translate_need_model),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
                         )
+                        TextButton(onClick = onOpenModels) {
+                            Text(
+                                stringResource(R.string.translate_go_download),
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
                     }
                 }
+
+                if (!compact || ui.isModelMissing) Spacer(Modifier.height(if (compact) 8.dp else 20.dp))
             }
-
-            Spacer(Modifier.height(20.dp))
-
-            // Two-card stack with a swap button overlapping the gap.
-            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    // Source card
-                    SourceCard(
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        lang = ui.source,
-                        text = ui.input,
-                        onTextChange = vm::setInput,
-                        isRecording = ui.isRecording,
-                        isTranscribing = ui.isTranscribing,
-                        onMic = { onMicClick() },
-                        onCamera = { onCameraClick() },
-                        onGallery = { onGalleryClick() },
-                        onPaste = {
-                            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            val t = cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty()
-                            if (t.isNotEmpty()) vm.setInput(t)
-                        },
-                        onClear = vm::clear,
-                    )
-
-                    // Target card
-                    TargetCard(
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        lang = ui.target,
-                        text = ui.output,
-                        isTranslating = ui.isTranslating,
-                        loadingModel = ui.loadingModel,
-                        onCopy = {
-                            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cm.setPrimaryClip(ClipData.newPlainText("translation", ui.output))
-                        },
-                        onShare = { ShareCard.share(ctx, ui.input.trim(), ui.output.trim()) },
-                    )
-                }
-
-                // Floating circular Swap button at the seam between cards.
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                // Keep three lines when typing and at least one line per card
+                // otherwise. Only scroll the stack when it cannot fit.
+                val minCard = 96.dp + (if (editing) 104.dp else 56.dp) * fontScale
+                val minStack = if (editing) minCard else minCard * 2 + 14.dp
                 Box(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(2.dp),
-                    contentAlignment = Alignment.Center,
+                    Modifier.fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .height(maxOf(maxHeight, minStack)),
                 ) {
-                    IconButton(
-                        onClick = vm::swapLang,
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        // Source card
+                        SourceCard(
+                            modifier = Modifier.fillMaxWidth().weight(1f),
+                            lang = ui.source,
+                            text = ui.input,
+                            onTextChange = vm::setInput,
+                            isRecording = ui.isRecording,
+                            isTranscribing = ui.isTranscribing,
+                            onMic = { onMicClick() },
+                            onCamera = { onCameraClick() },
+                            onGallery = { onGalleryClick() },
+                            onPaste = {
+                                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                val t = cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty()
+                                if (t.isNotEmpty()) vm.setInput(t)
+                            },
+                            onClear = vm::clear,
+                        )
+
+                        // Target card
+                        if (!editing) TargetCard(
+                            modifier = Modifier.fillMaxWidth().weight(1f),
+                            lang = ui.target,
+                            text = ui.output,
+                            isTranslating = ui.isTranslating,
+                            loadingModel = ui.loadingModel,
+                            onCopy = {
+                                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                cm.setPrimaryClip(ClipData.newPlainText("translation", ui.output))
+                            },
+                            onShare = { ShareCard.share(ctx, ui.input.trim(), ui.output.trim()) },
+                        )
+                    }
+
+                    // Floating circular Swap button at the seam between cards.
+                    if (!editing) Box(
                         modifier = Modifier
-                            .size(40.dp)
+                            .align(Alignment.Center)
+                            .size(52.dp)
                             .clip(CircleShape)
-                            .background(
-                                Brush.linearGradient(
-                                    colors = listOf(
-                                        MaterialTheme.colorScheme.primary,
-                                        MaterialTheme.colorScheme.tertiary,
+                            .background(MaterialTheme.colorScheme.surface)
+                            .padding(2.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        IconButton(
+                            onClick = vm::swapLang,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.linearGradient(
+                                        colors = listOf(
+                                            MaterialTheme.colorScheme.primary,
+                                            MaterialTheme.colorScheme.tertiary,
+                                        ),
                                     ),
                                 ),
-                            ),
-                    ) {
-                        Icon(
-                            Icons.Rounded.SwapHoriz,
-                            contentDescription = stringResource(R.string.translate_swap),
-                            tint = Color.White,
-                        )
+                        ) {
+                            Icon(
+                                Icons.Rounded.SwapVert,
+                                contentDescription = stringResource(R.string.translate_swap),
+                                tint = Color.White,
+                            )
+                        }
                     }
                 }
             }
 
             Spacer(Modifier.height(14.dp))
 
-            // Bottom CTA — primary translate button with gradient.
+            // Keep the action directly above the keyboard.
             Button(
                 onClick = {
                     keyboard?.hide()
-                    vm.translate()
+                    if (ui.isModelMissing) onOpenModels() else vm.translate()
                 },
                 enabled = ui.input.isNotBlank() && !ui.isTranslating,
                 modifier = Modifier
@@ -368,15 +385,12 @@ private fun SourceCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                    .weight(1f),
             ) {
                 BasicTextField(
                     value = text,
                     onValueChange = onTextChange,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 80.dp),
+                    modifier = Modifier.fillMaxSize(),
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         fontSize = 18.sp,
                         lineHeight = 26.sp,
@@ -401,7 +415,7 @@ private fun SourceCard(
             }
             // Footer actions
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -539,7 +553,7 @@ private fun TargetCard(
                 }
             }
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {

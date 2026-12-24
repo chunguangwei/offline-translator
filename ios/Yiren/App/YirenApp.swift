@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     }
 }
 
-/// 译人 iOS 入口：品牌启动页（6s 可跳过）→ 主界面；SwiftData 容器 + 主题。
+/// 译人 iOS 入口：品牌启动页（1s 可跳过）→ 主界面；SwiftData 容器 + 主题。
 @main
 struct YirenApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate

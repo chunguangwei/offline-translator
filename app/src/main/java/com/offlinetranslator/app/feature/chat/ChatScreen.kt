@@ -49,6 +49,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -86,7 +87,7 @@ fun ChatScreen(
     val scope = rememberCoroutineScope()
     val messages by vm.messages.collectAsStateWithLifecycle()
     val sessions by vm.sessions.collectAsStateWithLifecycle()
-    var input by remember { mutableStateOf("") }
+    var input by rememberSaveable { mutableStateOf("") }
     var showSessions by remember { mutableStateOf(false) }
     // 全屏图片预览：Bitmap（发送前的附件）或 String 文件路径（气泡里的图）。
     var previewImage by remember { mutableStateOf<Any?>(null) }
@@ -137,8 +138,7 @@ fun ChatScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .padding(top = 24.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -200,6 +200,15 @@ fun ChatScreen(
             contentPadding = PaddingValues(top = 4.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (messages.isEmpty() && input.isEmpty() && ui.attachedBitmap == null && !ui.isGenerating) {
+                item("suggestion") {
+                    val example = stringResource(R.string.chat_example)
+                    androidx.compose.material3.SuggestionChip(
+                        onClick = { input = example },
+                        label = { Text(example) },
+                    )
+                }
+            }
             items(messages, key = { it.id }) { msg ->
                 MessageBubble(msg, onImageClick = { path -> previewImage = path })
             }
@@ -344,6 +353,7 @@ fun ChatScreen(
                 }
                 BasicTextField(
                     value = input,
+                    maxLines = 4,
                     onValueChange = { input = it },
                     modifier = Modifier
                         .weight(1f)

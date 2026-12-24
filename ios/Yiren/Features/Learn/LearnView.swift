@@ -35,7 +35,7 @@ struct LearnView: View {
                 Text(zh ? "🔥 连续 \(streak) 天" : "🔥 \(streak)-day streak")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
-                Text(zh ? "今日到期 \(todayDue) 张" : "\(todayDue) due today")
+                Text(zh ? "全部待复习 \(todayDue) 张" : "\(todayDue) due across all decks")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -45,10 +45,11 @@ struct LearnView: View {
                     showReview = true
                 } label: {
                     Text(zh ? "开始复习" : "Start review")
+                        .frame(minHeight: 30)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(.brandPrimary)
+                .tint(.actionFill)
             } else {
                 Text(zh ? "今日已清空 🎉" : "All cleared today 🎉")
                     .font(.subheadline)
@@ -96,7 +97,7 @@ struct LearnView: View {
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.borderedProminent)
-                            .tint(.brandPrimary)
+                            .tint(.actionFill)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
 
@@ -197,7 +198,7 @@ struct SrsReviewView: View {
                 Text(zh ? "今日复习 \(reviewed) 张" : "Reviewed \(reviewed) today")
                     .font(.title3.weight(.semibold))
                 Button(zh ? "完成" : "Done") { dismiss() }
-                    .buttonStyle(.borderedProminent).tint(.brandPrimary)
+                    .buttonStyle(.borderedProminent).tint(.actionFill)
                 Spacer()
             } else {
                 let item = queue[0]
@@ -228,7 +229,7 @@ struct SrsReviewView: View {
                     Button(zh ? "认识" : "Got it") {
                         onGrade(item.card, true); reviewed += 1
                         queue.removeFirst(); revealed = false
-                    }.buttonStyle(.borderedProminent).tint(.brandPrimary)
+                    }.buttonStyle(.borderedProminent).tint(.actionFill)
                 }.padding(.bottom, 32)
             }
         }
@@ -257,7 +258,7 @@ struct StarredPracticeView: View {
                     .font(.title3.weight(.semibold))
                 Button(zh ? "完成" : "Done") { dismiss() }
                     .buttonStyle(.borderedProminent)
-                    .tint(.brandPrimary)
+                    .tint(.actionFill)
                 Spacer()
             } else {
                 let card = queue[0]
@@ -300,7 +301,7 @@ struct StarredPracticeView: View {
                         revealed = false
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(.brandPrimary)
+                    .tint(.actionFill)
                 }
                 .padding(.bottom, 32)
             }

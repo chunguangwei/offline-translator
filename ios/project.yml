@@ -87,6 +87,9 @@ targets:
   # 单元测试（纯逻辑：PromptTemplates / WAV / 版本比较 / 角色模板）。
   YirenTests:
     type: bundle.unit-test
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
     platform: iOS
     sources:
       - path: YirenTests

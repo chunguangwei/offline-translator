@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -55,6 +55,7 @@ import com.offlinetranslator.app.feature.update.UpdateDialogHost
 import com.offlinetranslator.app.feature.update.UpdateUiState
 import com.offlinetranslator.app.feature.update.UpdateViewModel
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     padding: PaddingValues,
@@ -254,13 +255,8 @@ fun SettingsScreen(
         }
 
         SettingSection(title = stringResource(R.string.settings_model_source)) {
-            // Horizontally scroll instead of wrapping — keeps the four options
-            // on one line on narrow phones (the previous Row wrapped chips
-            // onto two lines, which looked broken).
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FilterChip(

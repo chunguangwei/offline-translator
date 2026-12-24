@@ -51,7 +51,8 @@
     <string name="nav_qa">Q&amp;A</string>
     <string name="placeholder_coming_soon">Coming soon</string>
     <string name="history_title">History</string>
-    <string name="history_empty">No translation history yet</string>
+    <string name="history_empty">No translations yet\nCompleted translations will appear here.</string>
+    <string name="chat_example">How can I politely reschedule a meeting?</string>
     <string name="history_clear">Clear</string>
     <string name="history_copy">Copy translation</string>
     <string name="history_delete">Delete</string>
@@ -212,12 +213,12 @@
     <string name="splash_tagline_1">Fully on-device · Your data never leaves</string>
     <string name="splash_tagline_2">ZH ⇄ EN · Voice · Image Q&amp;A</string>
     <string name="splash_tagline_3">Powered by Gemma, locally</string>
-    <string name="splash_skip">Skip %1$ds</string>
+    <string name="splash_skip">Skip</string>
     <string name="translate_camera">Camera translate</string>
     <string name="translate_share">Share card</string>
     <string name="translate_gallery">Photo translate</string>
     <string name="history_filter_all">All</string>
-    <string name="history_filter_starred">Word book</string>
+    <string name="history_filter_starred">Starred</string>
     <string name="history_star">Star into word book</string>
     <string name="history_starred_empty">No starred words yet\nTap the star on a history item to add it</string>
     <string name="practice_start">Practice</string>
@@ -238,7 +239,7 @@
     <string name="srs_hard_empty">No hard words yet — keep it up 👍</string>
 
     <!-- Word books -->
-    <string name="wb_tab">Word books</string>
+    <string name="wb_tab">Decks</string>
     <string name="wb_new">New word book</string>
     <string name="wb_empty">No word books yet\nUpload a vocab text and AI will extract it</string>
     <string name="wb_stats">%1$d words · %2$d mastered · %3$d/day</string>
@@ -332,4 +333,6 @@
     <string name="backup_export_done">Backup exported</string>
     <string name="backup_restore_done">Restored: %1$d books / %2$d words / %3$d translations / %4$d chats</string>
     <string name="backup_restore_fail">Could not read backup file</string>
+    <string name="models_e2b_summary">Recommended · Text, image and voice · No token needed</string>
+    <string name="models_e4b_summary">Larger model · Text, image and voice · No token needed</string>
 </resources>

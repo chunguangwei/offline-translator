@@ -1,13 +1,9 @@
 package com.offlinetranslator.app.feature.splash
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,8 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,7 +40,6 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -73,10 +67,10 @@ private val BrandSplashGradient = listOf(
     Color(0xFFC2479B),
 )
 
-private const val SPLASH_DURATION_SEC = 6
+private const val SPLASH_DURATION_SEC = 1
 
 /**
- * 启动页：暖色渐变 + 眨眼 logo 角色 + 轮换功能标语 + 版本号。
+ * 启动页：暖色渐变 + 眨眼 logo 角色 + 离线说明 + 版本号。
  * 若远程配置了启动图（[SplashViewModel.remoteImage] 非空）则整屏显示远程图。
  * 展示 [SPLASH_DURATION_SEC] 秒（右上角可随时跳过）后回调 [onFinished]，
  * 由调用方做切换动画。
@@ -88,12 +82,8 @@ fun SplashScreen(
 ) {
     val remoteImage by vm.remoteImage.collectAsStateWithLifecycle()
 
-    var remainingSec by remember { mutableIntStateOf(SPLASH_DURATION_SEC) }
     LaunchedEffect(Unit) {
-        while (remainingSec > 0) {
-            delay(1000)
-            remainingSec--
-        }
+        delay(SPLASH_DURATION_SEC * 1000L)
         onFinished()
     }
 
@@ -112,7 +102,7 @@ fun SplashScreen(
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
-            // 默认：居中眨眼 logo + 名称，底部轮换标语。
+            // 默认：居中眨眼 logo + 名称，底部离线说明。
             Column(
                 modifier = Modifier.align(Alignment.Center),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -132,7 +122,10 @@ fun SplashScreen(
                     color = Color.White.copy(alpha = 0.85f),
                 )
             }
-            RotatingTaglines(
+            Text(
+                text = stringResource(R.string.splash_tagline_1),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 88.dp),
@@ -146,9 +139,9 @@ fun SplashScreen(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 40.dp),
         )
-        // 右上角「跳过」：半透明胶囊 + 剩余秒数，随时可点。
+        // 右上角「跳过」：半透明胶囊，随时可点。
         Text(
-            text = stringResource(R.string.splash_skip, remainingSec),
+            text = stringResource(R.string.splash_skip),
             style = MaterialTheme.typography.labelMedium,
             color = Color.White,
             modifier = Modifier
@@ -156,9 +149,9 @@ fun SplashScreen(
                 .statusBarsPadding()
                 .padding(top = 12.dp, end = 16.dp)
                 .clip(RoundedCornerShape(50))
-                .background(Color.Black.copy(alpha = 0.22f))
+                .background(Color.Black.copy(alpha = 0.55f))
                 .clickable(onClick = onFinished)
-                .padding(horizontal = 14.dp, vertical = 7.dp),
+                .padding(horizontal = 14.dp, vertical = 16.dp),
         )
     }
 }
@@ -229,36 +222,5 @@ private fun BlinkingLogo(modifier: Modifier = Modifier) {
                 }
             }
         }
-    }
-}
-
-/** 底部轮换的功能标语（淡入淡出），让等待的两秒"有内容"。 */
-@Composable
-private fun RotatingTaglines(modifier: Modifier = Modifier) {
-    val tags = listOf(
-        stringResource(R.string.splash_tagline_1),
-        stringResource(R.string.splash_tagline_2),
-        stringResource(R.string.splash_tagline_3),
-    )
-    var idx by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1500)
-            idx = (idx + 1) % tags.size
-        }
-    }
-    AnimatedContent(
-        targetState = idx,
-        transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(320)) },
-        label = "splashTagline",
-        modifier = modifier,
-    ) { i ->
-        Text(
-            text = tags[i],
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.White.copy(alpha = 0.92f),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
