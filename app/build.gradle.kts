@@ -24,8 +24,8 @@ android {
         // Min API 26 (Android 8) — covers all Huawei Mate 10 / P20 / nova 3 onward.
         minSdk = 26
         targetSdk = 35
-        versionCode = 23
-        versionName = "1.0.22"
+        versionCode = 24
+        versionName = "1.0.23"
 
         // Restrict to ABIs that LiteRT ships. Most modern Huawei devices
         // (Mate / P / nova) are arm64-v8a; armeabi-v7a kept for older fallback.

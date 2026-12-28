@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 品牌启动页 —— 与 Android SplashScreen 完全对齐：
-/// 暖色渐变 + 眨眼 logo 角色 + 离线说明 + 版本号；1 秒展示、右上角可跳过；
+/// 暖色渐变 + 眨眼 logo 角色 + 离线说明 + 版本号；2 秒展示、右上角可跳过；
 /// 远程配置了启动图（splash.json）则整屏显示远程图。
 struct SplashView: View {
     let onFinished: () -> Void
@@ -70,7 +70,7 @@ struct SplashView: View {
             }
         }
         .task {
-            try? await Task.sleep(for: .seconds(1))
+            try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
             onFinished()
         }
@@ -79,27 +79,54 @@ struct SplashView: View {
 
 /// 用 logo master SVG 的几何重绘的白色角色（1024 视口）：
 /// 头=气泡圆 + 左下尾巴三角，身=肩部双三次曲线；
-/// 眼睛 destinationOut 真镂空透出渐变，随机眨眼（30% 连眨两下）。
+/// 眼睛 destinationOut 真镂空透出渐变，入场后连眨两下。
 private struct BlinkingLogo: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var blink: CGFloat = 1
-    @State private var bounce: CGFloat = 1
+    @State private var bounce: CGFloat = 0.84
+    @State private var tapCount = 0
 
     var body: some View {
-        logoCanvas
-            .scaleEffect(bounce)
-            // 彩蛋：点角色 → 弹一下 + 连眨两下。
-            .onTapGesture {
-                Task {
-                    withAnimation(.spring(response: 0.22, dampingFraction: 0.45)) { bounce = 1.12 }
-                    await doBlink()
-                    try? await Task.sleep(for: .milliseconds(120))
-                    await doBlink()
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { bounce = 1 }
-                }
+        LogoCanvas(blink: blink)
+            .scaleEffect(reduceMotion ? 1 : bounce)
+            .onTapGesture { tapCount += 1 }
+            // 点击时取消自动动画，避免两段眨眼同时写入同一个状态。
+            .task(id: tapCount) {
+                guard !reduceMotion else { return }
+                do {
+                    if tapCount == 0 {
+                        try await Task.sleep(for: .milliseconds(100))
+                        withAnimation(.spring(response: 0.38, dampingFraction: 0.65)) { bounce = 1 }
+                        try await Task.sleep(for: .milliseconds(500))
+                    } else {
+                        withAnimation(.easeOut(duration: 0.12)) { bounce = 1.12 }
+                        try await Task.sleep(for: .milliseconds(120))
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { bounce = 1 }
+                    }
+                    try await doBlink()
+                    try await Task.sleep(for: .milliseconds(150))
+                    try await doBlink()
+                } catch { return }
             }
     }
 
-    private var logoCanvas: some View {
+    private func doBlink() async throws {
+        withAnimation(.easeIn(duration: 0.08)) { blink = 0.06 }
+        try await Task.sleep(for: .milliseconds(110))
+        withAnimation(.easeOut(duration: 0.13)) { blink = 1 }
+        try await Task.sleep(for: .milliseconds(130))
+    }
+}
+
+// 让 Canvas 在每一帧按眼睛开合程度重绘。
+private struct LogoCanvas: View, Animatable {
+    var blink: CGFloat
+    var animatableData: CGFloat {
+        get { blink }
+        set { blink = newValue }
+    }
+
+    var body: some View {
         Canvas { ctx, size in
             let s = min(size.width, size.height) / 1024
             ctx.scaleBy(x: s, y: s)
@@ -131,23 +158,5 @@ private struct BlinkingLogo: View {
                 }
             }
         }
-        .task {
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(Double.random(in: 1.8...3.4)))
-                if Task.isCancelled { return }
-                await doBlink()
-                if Double.random(in: 0...1) < 0.3 { // 俏皮连眨
-                    try? await Task.sleep(for: .milliseconds(150))
-                    await doBlink()
-                }
-            }
-        }
-    }
-
-    private func doBlink() async {
-        withAnimation(.easeIn(duration: 0.08)) { blink = 0.06 }
-        try? await Task.sleep(for: .milliseconds(90))
-        withAnimation(.easeOut(duration: 0.13)) { blink = 1 }
-        try? await Task.sleep(for: .milliseconds(140))
     }
 }

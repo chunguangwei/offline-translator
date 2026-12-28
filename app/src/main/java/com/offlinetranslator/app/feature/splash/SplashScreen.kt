@@ -3,6 +3,7 @@ package com.offlinetranslator.app.feature.splash
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -48,7 +49,6 @@ import com.offlinetranslator.app.BuildConfig
 import com.offlinetranslator.app.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.random.Random
 
 // 与 branding/yiren-icon-master.svg 完全一致的角色路径（1024 视口）。
 // 头 = 对话气泡 + 左下尾巴；身 = 肩部弧线。眼睛单独画，才能眨。
@@ -67,7 +67,7 @@ private val BrandSplashGradient = listOf(
     Color(0xFFC2479B),
 )
 
-private const val SPLASH_DURATION_SEC = 1
+private const val SPLASH_DURATION_SEC = 2
 
 /**
  * 启动页：暖色渐变 + 眨眼 logo 角色 + 离线说明 + 版本号。
@@ -158,39 +158,33 @@ fun SplashScreen(
 
 /**
  * 用原 SVG 路径重绘的白色角色，眼睛以 DstOut 镂空透出底层渐变。
- * 眨眼 = 眼圆以眼心为轴做 scaleY 压扁，随机间隔，30% 概率连眨两下。
+ * 眨眼 = 眼圆以眼心为轴做 scaleY 压扁，入场后连眨两下。
  */
 @Composable
 private fun BlinkingLogo(modifier: Modifier = Modifier) {
     val headPath = remember { PathParser().parsePathString(HEAD_PATH).toPath() }
     val bodyPath = remember { PathParser().parsePathString(BODY_PATH).toPath() }
     val blink = remember { Animatable(1f) }
-    val bounce = remember { Animatable(1f) }
+    val bounce = remember { Animatable(0.84f) }
     var tapTick by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(Random.nextLong(1800, 3400))
-            blink.animateTo(0.06f, tween(80, easing = FastOutLinearInEasing))
-            blink.animateTo(1f, tween(130, easing = LinearOutSlowInEasing))
-            if (Random.nextFloat() < 0.3f) { // 偶尔俏皮地连眨两下
-                delay(150)
-                blink.animateTo(0.06f, tween(80, easing = FastOutLinearInEasing))
-                blink.animateTo(1f, tween(130, easing = LinearOutSlowInEasing))
-            }
-        }
-    }
-
-    // 彩蛋：点角色 → 弹一下 + 连眨两下。
+    // 入场与点击共用一个动画任务，点击时取消上一轮眨眼。
     LaunchedEffect(tapTick) {
-        if (tapTick > 0) {
+        if (tapTick == 0) {
+            delay(100)
+            launch { bounce.animateTo(1f, spring(dampingRatio = 0.65f, stiffness = 300f)) }
+            delay(500)
+        } else {
             launch {
                 bounce.animateTo(1.12f, tween(120))
                 bounce.animateTo(1f, tween(220, easing = LinearOutSlowInEasing))
             }
-            blink.animateTo(0.06f, tween(80)); blink.animateTo(1f, tween(130))
-            delay(140)
-            blink.animateTo(0.06f, tween(80)); blink.animateTo(1f, tween(130))
+        }
+        repeat(2) { index ->
+            if (index > 0) delay(150)
+            blink.animateTo(0.06f, tween(80, easing = FastOutLinearInEasing))
+            delay(30)
+            blink.animateTo(1f, tween(130, easing = LinearOutSlowInEasing))
         }
     }
 

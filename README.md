@@ -4,7 +4,7 @@
 > 翻译（文字/语音）· 问答（文字/语音/图片，多轮会话）· 历史 · 设置，
 > 零依赖 Google 服务（GMS-free），适配华为 / 荣耀等无 GMS 设备。
 
-**Android 1.0.22**（最低 Android 8.0 / API 26，arm64-v8a + armeabi-v7a）　|　**iOS 1.0.15**（最低 iOS 17，App Store 上架准备中）
+**Android 1.0.23**（最低 Android 8.0 / API 26，arm64-v8a + armeabi-v7a）　|　**iOS 1.0.16**（最低 iOS 17）
 
 ---
 
@@ -74,7 +74,7 @@
 - Android 专属：应用内检查更新（GitHub Release 自动升级）
 
 ### 6. 品牌启动页（Splash）
-- 暖色渐变 + **眨眼 logo 角色动画** + 轮换功能标语，6 秒可跳过
+- 暖色渐变 + **角色弹入、连续眨眼** + 离线说明，约 2 秒，可随时跳过
 - **远程换图无需发版**：改仓库 `branding/splash/splash.json` 即可（详见该目录 README）
 
 ---
