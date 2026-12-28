@@ -1,11 +1,20 @@
 import SwiftUI
 
 /// 品牌启动页 —— 与 Android SplashScreen 完全对齐：
-/// 暖色渐变 + 眨眼 logo 角色 + 离线说明 + 版本号；2 秒展示、右上角可跳过；
+/// 暖色渐变 + 眨眼 logo 角色 + 离线说明 + 版本号；右上角显示倒计时并可随时跳过；
 /// 远程配置了启动图（splash.json）则整屏显示远程图。
 struct SplashView: View {
     let onFinished: () -> Void
     @StateObject private var remote = SplashRemoteStore.shared
+
+    @State private var secondsLeft = 5
+    @State private var finished = false
+
+    private func finish() {
+        guard !finished else { return }
+        finished = true
+        onFinished()
+    }
 
     private var zh: Bool { PromptTemplates.isZhUi }
     private var version: String {
@@ -50,8 +59,9 @@ struct SplashView: View {
             VStack {
                 HStack {
                     Spacer()
-                    Button(action: onFinished) {
-                        Text(zh ? "跳过" : "Skip")
+                    Button(action: finish) {
+                        Text(zh ? "跳过 \(secondsLeft)s" : "Skip \(secondsLeft)s")
+                            .monospacedDigit()
                             .font(.footnote)
                             .foregroundStyle(.white)
                             .padding(.horizontal, 14)
@@ -70,9 +80,18 @@ struct SplashView: View {
             }
         }
         .task {
-            try? await Task.sleep(for: .seconds(2))
-            guard !Task.isCancelled else { return }
-            onFinished()
+            let clock = ContinuousClock()
+            let deadline = clock.now + .seconds(secondsLeft)
+            while !finished {
+                let nextTick = deadline - .seconds(secondsLeft - 1)
+                do { try await clock.sleep(until: nextTick) } catch { return }
+                guard !finished, !Task.isCancelled else { return }
+                if secondsLeft == 1 {
+                    finish()
+                    return
+                }
+                secondsLeft -= 1
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.feature.splash
 
+import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -23,8 +24,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +45,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,7 +73,7 @@ private val BrandSplashGradient = listOf(
     Color(0xFFC2479B),
 )
 
-private const val SPLASH_DURATION_SEC = 2
+private const val SPLASH_DURATION_SEC = 5
 
 /**
  * 启动页：暖色渐变 + 眨眼 logo 角色 + 离线说明 + 版本号。
@@ -82,9 +88,30 @@ fun SplashScreen(
 ) {
     val remoteImage by vm.remoteImage.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
-        delay(SPLASH_DURATION_SEC * 1000L)
+    // 折叠或旋转重建 Activity 时，沿用首次显示时的截止时间。
+    var deadline by rememberSaveable { mutableLongStateOf(0L) }
+    var secondsLeft by remember { mutableIntStateOf(SPLASH_DURATION_SEC) }
+    var finished by remember { mutableStateOf(false) }
+    fun finish() {
+        if (finished) return
+        finished = true
         onFinished()
+    }
+    LaunchedEffect(Unit) {
+        if (deadline == 0L) {
+            // 首帧绘制完成后再计时，避免冷启动的布局耗时占用倒计时。
+            withFrameNanos { }
+            deadline = SystemClock.elapsedRealtime() + SPLASH_DURATION_SEC * 1000L
+        }
+        while (!finished) {
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining <= 0) {
+                finish()
+                break
+            }
+            secondsLeft = ((remaining + 999) / 1000).toInt()
+            delay(remaining - (secondsLeft - 1) * 1000L)
+        }
     }
 
     Box(
@@ -141,7 +168,7 @@ fun SplashScreen(
         )
         // 右上角「跳过」：半透明胶囊，随时可点。
         Text(
-            text = stringResource(R.string.splash_skip),
+            text = stringResource(R.string.splash_skip, secondsLeft),
             style = MaterialTheme.typography.labelMedium,
             color = Color.White,
             modifier = Modifier
@@ -150,7 +177,7 @@ fun SplashScreen(
                 .padding(top = 12.dp, end = 16.dp)
                 .clip(RoundedCornerShape(50))
                 .background(Color.Black.copy(alpha = 0.55f))
-                .clickable(onClick = onFinished)
+                .clickable(role = Role.Button, onClick = ::finish)
                 .padding(horizontal = 14.dp, vertical = 16.dp),
         )
     }
