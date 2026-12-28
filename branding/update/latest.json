@@ -1,7 +1,7 @@
 {
-  "version": "1.0.23",
-  "notes": "◆ 修复\n· 修复冷启动时还没眨眼就进入主页的问题。品牌角色弹入后连续眨眼两次，启动页约 2 秒后自动进入主页，仍可随时跳过。\n\n",
-  "apk": "https://github.com/chunguangwei/offline-translator/releases/download/v1.0.23/yiren-v1.0.23.apk",
-  "size": 38127410,
-  "apkSha256": "2bf5386b46f4de6ebd1a562ba26f0dafa12a807912907c5157cf15b32c51440d"
+  "version": "1.0.24",
+  "notes": "◆ 优化\n· 冷启动时，右上角的「跳过」按钮显示 5 秒倒计时。可随时点按进入主页，倒计时结束后自动进入。\n· 倒计时期间旋转设备或切换折叠屏内外屏，继续显示剩余时间。\n\n",
+  "apk": "https://github.com/chunguangwei/offline-translator/releases/download/v1.0.24/yiren-v1.0.24.apk",
+  "size": 38127422,
+  "apkSha256": "f95b294befc3b7c3dd8053a762b05c6c5db66e55eb4efe95b2959c1c3c8c0d03"
 }
